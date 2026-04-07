@@ -17,7 +17,6 @@
 package org.springframework.web.reactive.function.client;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -28,7 +27,6 @@ import reactor.core.publisher.Mono;
 import org.springframework.core.codec.CodecException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.StringUtils;
 
 /**
  * Internal methods shared between {@link DefaultWebClient} and
@@ -69,16 +67,33 @@ abstract class WebClientUtils {
 	}
 
 	/**
-	 * Return a String representation of the request details for logging purposes.
+	 * Return a String representation of the request details for logging purposes
+	 * in "METHOD URI" format.
 	 * @since 6.0.16
 	 */
 	public static String getRequestDescription(HttpMethod httpMethod, URI uri) {
-		if (StringUtils.hasText(uri.getQuery())) {
-			try {
-				uri = new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), uri.getPath(), null, null);
+		if (uri.getRawQuery() != null) {
+			StringBuilder sb = new StringBuilder();
+			if (uri.getScheme() != null) {
+				sb.append(uri.getScheme()).append(':');
 			}
-			catch (URISyntaxException ignored) {
+			if (uri.getHost() != null) {
+				sb.append("//");
+				String host = uri.getHost();
+				if (host.indexOf(':') >= 0 && !host.startsWith("[") && !host.endsWith("]")) {
+					sb.append('[').append(host).append(']');
+				}
+				else {
+					sb.append(host);
+				}
+				if (uri.getPort() != -1) {
+					sb.append(':').append(uri.getPort());
+				}
 			}
+			if (uri.getPath() != null) {
+				sb.append(uri.getPath());
+			}
+			return httpMethod.name() + " " + sb;
 		}
 		return httpMethod.name() + " " + uri;
 	}
