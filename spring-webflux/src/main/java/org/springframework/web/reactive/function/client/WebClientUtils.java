@@ -72,30 +72,32 @@ abstract class WebClientUtils {
 	 * @since 6.0.16
 	 */
 	public static String getRequestDescription(HttpMethod httpMethod, URI uri) {
-		if (uri.getRawQuery() != null) {
-			StringBuilder sb = new StringBuilder();
-			if (uri.getScheme() != null) {
-				sb.append(uri.getScheme()).append(':');
-			}
-			if (uri.getHost() != null) {
-				sb.append("//");
-				String host = uri.getHost();
-				if (host.indexOf(':') >= 0 && !host.startsWith("[") && !host.endsWith("]")) {
-					sb.append('[').append(host).append(']');
-				}
-				else {
-					sb.append(host);
-				}
-				if (uri.getPort() != -1) {
-					sb.append(':').append(uri.getPort());
-				}
-			}
-			if (uri.getPath() != null) {
-				sb.append(uri.getPath());
-			}
-			return httpMethod.name() + " " + sb;
+		if (uri.getRawQuery() == null) {
+			return httpMethod.name() + " " + uri;
 		}
-		return httpMethod.name() + " " + uri;
+		StringBuilder sb = new StringBuilder();
+		if (uri.getScheme() != null) {
+			sb.append(uri.getScheme()).append(':');
+		}
+		if (uri.getHost() != null) {
+			sb.append("//");
+			String host = uri.getHost();
+			// IPv6 handling
+			if (host.indexOf(':') >= 0 && !host.startsWith("[") && !host.endsWith("]")) {
+				sb.append('[').append(host).append(']');
+			}
+			else {
+				sb.append(host);
+			}
+			
+			if (uri.getPort() != -1) {
+				sb.append(':').append(uri.getPort());
+			}
+		}
+		if (uri.getPath() != null) {
+			sb.append(uri.getPath());
+		}
+		return httpMethod.name() + " " + sb;
 	}
 
 }
