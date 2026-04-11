@@ -72,10 +72,13 @@ abstract class WebClientUtils {
 	 * @since 6.0.16
 	 */
 	public static String getRequestDescription(HttpMethod httpMethod, URI uri) {
+		StringBuilder sb = new StringBuilder()
+				.append(httpMethod.name()).append(" ");
+
 		if (uri.getRawQuery() == null) {
-			return httpMethod.name() + " " + uri;
+			return sb.append(uri).toString();
 		}
-		StringBuilder sb = new StringBuilder();
+
 		if (uri.getScheme() != null) {
 			sb.append(uri.getScheme()).append(':');
 		}
@@ -89,7 +92,7 @@ abstract class WebClientUtils {
 			else {
 				sb.append(host);
 			}
-			
+
 			if (uri.getPort() != -1) {
 				sb.append(':').append(uri.getPort());
 			}
@@ -97,7 +100,7 @@ abstract class WebClientUtils {
 		if (uri.getPath() != null) {
 			sb.append(uri.getPath());
 		}
-		return httpMethod.name() + " " + sb;
+		return sb.toString();
 	}
 
 }
