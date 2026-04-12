@@ -53,10 +53,10 @@ class WebClientUtilsTests {
 	}
 
 	@Test
-	void decodesPathWhenStrippingQuery() {
+	void remainsPathEncodedWhenStrippingQuery() {
 		URI uri = URI.create("https://host/hello%20world?q=1");
 		assertThat(WebClientUtils.getRequestDescription(HttpMethod.GET, uri))
-				.isEqualTo("GET https://host/hello world");
+				.isEqualTo("GET https://host/hello%20world");
 	}
 
 	@Test
@@ -67,10 +67,10 @@ class WebClientUtilsTests {
 	}
 
 	@Test
-	void preservesUserInfoWithoutQuery() {
+	void stripsUserInfoWithoutQuery() {
 		URI uri = URI.create("https://admin:secret@host/api");
 		assertThat(WebClientUtils.getRequestDescription(HttpMethod.GET, uri))
-				.isEqualTo("GET https://admin:secret@host/api");
+				.isEqualTo("GET https://host/api");
 	}
 
 	@Test
@@ -81,17 +81,17 @@ class WebClientUtilsTests {
 	}
 
 	@Test
-	void preservesFragmentWithoutQuery() {
+	void stripsFragmentWithoutQuery() {
 		URI uri = URI.create("https://host/page#section");
 		assertThat(WebClientUtils.getRequestDescription(HttpMethod.GET, uri))
-				.isEqualTo("GET https://host/page#section");
+				.isEqualTo("GET https://host/page");
 	}
 
 	@Test
 	void questionMarkInFragmentNotTreatedAsQuery() {
 		URI uri = URI.create("https://host/page#frag?param=value");
 		assertThat(WebClientUtils.getRequestDescription(HttpMethod.GET, uri))
-				.isEqualTo("GET https://host/page#frag?param=value");
+				.isEqualTo("GET https://host/page");
 	}
 
 	@Test

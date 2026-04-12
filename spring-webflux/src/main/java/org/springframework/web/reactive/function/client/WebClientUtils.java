@@ -69,13 +69,16 @@ abstract class WebClientUtils {
 	/**
 	 * Return a String representation of the request details for logging purposes
 	 * in "METHOD URI" format.
+	 * For the Security purpose, URI is returned in encoded format,
+	 * while userInfo, query, and fragment is stripped out.
 	 * @since 6.0.16
 	 */
 	public static String getRequestDescription(HttpMethod httpMethod, URI uri) {
 		StringBuilder sb = new StringBuilder()
 				.append(httpMethod.name()).append(" ");
 
-		if (uri.getRawQuery() == null) {
+		// also handles Opaque URI, which has only schemeSpecificPart
+		if (uri.getRawUserInfo() == null && uri.getRawQuery() == null && uri.getRawFragment() == null) {
 			return sb.append(uri).toString();
 		}
 
@@ -97,8 +100,8 @@ abstract class WebClientUtils {
 				sb.append(':').append(uri.getPort());
 			}
 		}
-		if (uri.getPath() != null) {
-			sb.append(uri.getPath());
+		if (uri.getRawPath() != null) {
+			sb.append(uri.getRawPath());
 		}
 		return sb.toString();
 	}
